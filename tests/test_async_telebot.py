@@ -428,3 +428,17 @@ def test_get_business_account_star_balance(monkeypatch):
     assert isinstance(balance, types.StarAmount)
     assert balance.amount == 125
     assert balance.nanostar_amount == 500000000
+
+
+def test_get_my_commands_without_arguments(monkeypatch):
+    async def process_request(token, url, method='get', params=None, files=None, **kwargs):
+        assert url == 'getMyCommands'
+        assert params == {}
+        return [{'command': 'start', 'description': 'Start the bot'}]
+
+    monkeypatch.setattr(async_telebot.asyncio_helper, '_process_request', process_request)
+    bot = AsyncTeleBot('1:fake', validate_token=False)
+
+    commands = asyncio.run(bot.get_my_commands())
+
+    assert [(c.command, c.description) for c in commands] == [('start', 'Start the bot')]
